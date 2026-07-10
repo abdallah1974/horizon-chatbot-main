@@ -136,7 +136,7 @@ class HorizonRAG:
 
             sources.append({
                 "source": doc.metadata.get("source"),
-                "page": doc.metadata.get("page")
+                
             })
 
         return {
