@@ -1,113 +1,214 @@
-# Horizon RAG Chatbot
+# SaaS RAG Platform
 
-An AI-powered Retrieval-Augmented Generation (RAG) chatbot designed to answer customer and employee questions using company knowledge stored in PDF documents.
-
-Built with FastAPI, LangChain, ChromaDB, FastEmbed, and Groq-hosted Llama models.
+A production-ready Retrieval-Augmented Generation (RAG) SaaS platform for building AI-powered knowledge assistants from your own documents.
 
 ---
 
-## Overview
+# Features
 
-This project transforms company documentation into a searchable knowledge base. User questions are matched against relevant document sections using vector embeddings, and a Large Language Model (LLM) generates accurate, context-aware responses.
-
-The system is ideal for:
-
-* Customer Support Automation
-* Internal Knowledge Management
-* Travel & Tourism Information Systems
-* Company Policy Assistance
-* FAQ Automation
-
----
-
-## Features
-
-* PDF document ingestion
-* Automatic text chunking and preprocessing
-* FastEmbed vector embeddings
+* Multi-tenant architecture
+* Create and manage multiple knowledge bases
+* Upload PDF, Markdown, and text documents
+* Automatic document chunking
+* Embedding generation
 * ChromaDB vector database
-* Retrieval-Augmented Generation (RAG)
-* Groq LLM integration
-* FastAPI REST API
-* Persistent vector storage
-* Source document retrieval
-* Easy deployment and customization
+* Semantic document retrieval
+* RAG-based AI responses
+* Chat history support
+* Knowledge base document management
+* Delete documents from both metadata storage and vector database
+* RESTful APIs
+* FastAPI backend
+* Supabase database integration
 
 ---
 
-## Tech Stack
+# Tech Stack
 
-### Backend
+## Backend
 
+* Python
 * FastAPI
-* Python 3.10+
-
-### AI & RAG
-
 * LangChain
-* FastEmbed
+
+## Database
+
+* Supabase (PostgreSQL)
+
+## Vector Database
+
 * ChromaDB
-* Groq API
-* Llama 3.3 70B Versatile
 
-### Document Processing
+## Embeddings
 
-* PyPDF
-* RecursiveCharacterTextSplitter
+* FastEmbed
+
+## LLM
+
+* OpenAI GPT Models
+
+## Storage
+
+* Local Storage / Cloud Storage
 
 ---
 
-## Project Structure
+# Project Structure
 
 ```text
-horizon-rag-chatbot/
+app/
 │
-├── app.py
-├── main.py
-├── requirements.txt
-├── .env
-├── README.md
-│
-├── data/
-│   └── Horizon_Knowledge_Base.pdf
-│
-├── chroma_db/
-│
-└── venv/
+├── api/
+├── core/
+├── database/
+├── models/
+├── routers/
+├── services/
+├── utils/
+└── main.py
+
+chroma_db/
+
+uploads/
+
+requirements.txt
 ```
 
 ---
 
-## Installation
+# How It Works
 
-### 1. Clone the Repository
+## 1. Create a Knowledge Base
 
-```bash
-git clone https://github.com/your-username/horizon-rag-chatbot.git
-cd horizon-rag-chatbot
+Users create a new knowledge base where documents will be stored and indexed.
+
+---
+
+## 2. Upload Documents
+
+Supported documents are uploaded to the platform.
+
+Examples:
+
+* PDF
+* Markdown
+* TXT
+
+---
+
+## 3. Document Processing
+
+Each document is:
+
+* Loaded
+* Cleaned
+* Split into chunks
+* Embedded using FastEmbed
+* Stored inside ChromaDB
+
+Metadata is stored in Supabase.
+
+---
+
+## 4. Ask Questions
+
+When a question is submitted:
+
+1. The user's knowledge base is identified.
+2. Relevant chunks are retrieved from ChromaDB.
+3. Retrieved context is combined with the prompt.
+4. The LLM generates an accurate answer.
+5. Sources are returned with the response.
+
+---
+
+# API Overview
+
+## Knowledge Base
+
+* Create Knowledge Base
+* Get Knowledge Bases
+* Update Knowledge Base
+* Delete Knowledge Base
+
+---
+
+## Documents
+
+* Upload Document
+* List Documents
+* Delete Document
+
+Deleting a document removes:
+
+* Metadata from Supabase
+* Associated embeddings from ChromaDB
+
+---
+
+## Chat
+
+* Ask Question
+* Retrieve chat history
+* Continue previous conversations
+
+---
+
+# Architecture
+
+```text
+               Client
+                  │
+                  ▼
+             FastAPI Backend
+                  │
+      ┌───────────┴───────────┐
+      │                       │
+      ▼                       ▼
+ Supabase               ChromaDB
+(Metadata)         (Vector Embeddings)
+      │                       │
+      └───────────┬───────────┘
+                  ▼
+             LangChain
+                  │
+                  ▼
+             OpenAI LLM
 ```
 
-### 2. Create a Virtual Environment
+---
+
+# Installation
+
+Clone the repository:
 
 ```bash
-python -m venv venv
+git clone <repository-url>
+
+cd saas-rag
 ```
 
-Activate the environment:
-
-**Windows**
+Create a virtual environment:
 
 ```bash
-venv\Scripts\activate
+python -m venv .venv
 ```
 
-**Linux / macOS**
+Activate it:
+
+Windows
 
 ```bash
-source venv/bin/activate
+.venv\Scripts\activate
 ```
 
-### 3. Install Dependencies
+Linux/macOS
+
+```bash
+source .venv/bin/activate
+```
+
+Install dependencies:
 
 ```bash
 pip install -r requirements.txt
@@ -115,131 +216,72 @@ pip install -r requirements.txt
 
 ---
 
-## Environment Variables
+# Environment Variables
 
-Create a `.env` file in the project root:
+Create a `.env` file:
 
 ```env
-GROQ_API_KEY=your_groq_api_key
+OPENAI_API_KEY=
+
+SUPABASE_URL=
+SUPABASE_KEY=
+
+CHROMA_DB_PATH=./chroma_db
 ```
-
-Get your API key from:
-
-https://console.groq.com
 
 ---
 
-## Add Knowledge Base Documents
-
-Place your PDF documents inside:
-
-```text
-data/
-```
-
-Example:
-
-```text
-data/Horizon_Knowledge_Base.pdf
-```
-
-The system will automatically:
-
-1. Load the PDF
-2. Split text into chunks
-3. Generate embeddings
-4. Store vectors in ChromaDB
-
----
-
-## Run the Application
-
-Start the FastAPI server:
+# Run the Project
 
 ```bash
-uvicorn main:app --reload
+uvicorn app.main:app --reload
 ```
 
-Server:
+The API will be available at:
 
-```text
+```
 http://127.0.0.1:8000
 ```
 
-Interactive API documentation:
+Swagger documentation:
 
-```text
+```
 http://127.0.0.1:8000/docs
 ```
 
 ---
 
-## API Usage
+# Future Improvements
 
-### Ask a Question
-
-**POST**
-
-```http
-/api/ask
-```
-
-### Request
-
-```json
-{
-  "question": "What travel packages are available?"
-}
-```
-
-### Response
-
-```json
-{
-  "answer": "We offer domestic and international travel packages...",
-  "sources": [
-    "Horizon_Knowledge_Base.pdf"
-  ]
-}
-```
-
----
-
-## How RAG Works
-
-1. User submits a question
-2. Question is converted into an embedding
-3. ChromaDB retrieves relevant document chunks
-4. Retrieved context is passed to the LLM
-5. LLM generates an informed answer
-6. Response is returned to the user
-
-This approach reduces hallucinations and ensures answers are grounded in company documentation.
-
----
-
-## Future Improvements
-
-* Conversation memory
-* Multi-document support
-* User authentication
-* Admin dashboard
-* Source citations
-* Hybrid search (keyword + vector)
-* Docker deployment
+* Authentication and authorization
+* Team workspaces
+* Role-based access control
+* Background document processing
 * Streaming responses
-* Multilingual support
+* Hybrid search (keyword + vector)
+* Re-ranking models
+* Cloud object storage
+* Multiple LLM providers
+* Usage analytics
+* Billing and subscription management
+* Dashboard for document statistics
 
 ---
 
-## Example Use Cases
+# Use Cases
 
-* Customer support assistant
-* Travel booking assistant
-* Internal company knowledge assistant
-* Policy and procedure assistant
-* FAQ chatbot
+* Customer support chatbots
+* Enterprise knowledge management
+* Internal company documentation
+* HR assistants
+* IT help desk
+* Product documentation
+* Legal document search
+* Training assistants
+* AI-powered FAQs
 
 ---
 
+# License
 
+This project is intended for educational and commercial use. Update this section with your preferred license before distribution.

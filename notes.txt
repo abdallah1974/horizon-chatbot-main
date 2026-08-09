@@ -1,0 +1,6 @@
+1. convert to md file 
+2. improve chunking
+3. test reading from vectordb
+4. imporve the prompt
+5. add userId , sessionID, chatHistory per session
+6. database subabase , fronT end
